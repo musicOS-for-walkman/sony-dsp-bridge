@@ -1,0 +1,29 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        sanitize: ["", "address,undefined", "thread"]
+    steps:
+      - uses: actions/checkout@v4
+      # -R: the thread checker needs address randomization off on new kernels.
+      - run: setarch -R make test SANITIZE=${{ matrix.sanitize }}
+  package:
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    steps:
+      - run: apt-get update && apt-get install -y git make gcc gcc-arm-linux-gnueabihf libc6-dev-armhf-cross
+      - uses: actions/checkout@v4
+      - run: make package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dsp-stock-dsp
+          path: build/dsp-stock-dsp.tar.gz*
