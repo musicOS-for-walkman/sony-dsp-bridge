@@ -19,9 +19,44 @@ typedef struct {
 } DseeParam;
 _Static_assert(sizeof(DseeParam) == 0x648, "settings layout");
 
-/* Headphone tuning.  The original firmware uses this file on the ZX300, ZX300A
- * and WM1A.  The WM1Z has its own, ICX1278, and is not recognized here yet. */
-#define TUNING "DseeHxCustom_HP_ICX1277.dcfg"
+/* Headphone tuning.  The original firmware uses ICX1277 on the ZX300, ZX300A
+ * and WM1A, and ICX1278 on the WM1Z (which shares the WM1A library build). */
+#define TUNING_ICX1277 "DseeHxCustom_HP_ICX1277.dcfg"
+#define TUNING_ICX1278 "DseeHxCustom_HP_ICX1278.dcfg"
+
+#ifndef MUSICOS_RELEASE_PATH
+#define MUSICOS_RELEASE_PATH "/etc/musicos-release"
+#endif
+
+static int is_wm1z_model(void) {
+    FILE *f = fopen(MUSICOS_RELEASE_PATH, "r");
+    if (!f) return 0;
+    int has_device = 0, device_wm1z = 0, board_wm1z = 0;
+    char line[128];
+    while (fgets(line, sizeof(line), f)) {
+        size_t n = strlen(line);
+        if (n == sizeof(line) - 1 && line[n - 1] != '\n') {
+            int ch;
+            while ((ch = fgetc(f)) != EOF && ch != '\n') {}
+        }
+        while (n > 0 && (line[n - 1] == '\n' || line[n - 1] == '\r' ||
+                         line[n - 1] == ' ' || line[n - 1] == '\t'))
+            line[--n] = '\0';
+        if (strncmp(line, "device=", 7) == 0) {
+            const char *v = line + 7;
+            if (*v == '"' || *v == '\'') {
+                char q = *v++;
+                if (n > 8 && line[n - 1] == q) line[--n] = '\0';
+            }
+            has_device = 1;
+            device_wm1z = strcmp(v, "wm1z") == 0 || strcmp(v, "NW-WM1Z") == 0;
+        } else if (strncmp(line, "board=", 6) == 0) {
+            if (strstr(line + 6, "WM1Z") != NULL) board_wm1z = 1;
+        }
+    }
+    fclose(f);
+    return has_device ? device_wm1z : board_wm1z;
+}
 
 /* Changing the mode makes the library forget the sound so far, which would be
  * heard as a click.  So there are two copies.  The idle one gets the new mode,
@@ -43,9 +78,10 @@ static int32_t tuning[5];
 static uint8_t modes[MODES][MODE_BYTES];
 
 static int dsee_load(void) {
+    const char *tuning_name = is_wm1z_model() ? TUNING_ICX1278 : TUNING_ICX1277;
     if (stock_lib_load() != 0 || stock_functions("DSX", &fns) != 0 ||
         stock_symbol("EffectGetDelaySizeDSX", &get_delay) != 0 ||
-        stock_read_param(TUNING, tuning, sizeof(tuning)) != 0)
+        stock_read_param(tuning_name, tuning, sizeof(tuning)) != 0)
         return -1;
     for (int i = 0; i < MODES; i++) {
         char name[40];

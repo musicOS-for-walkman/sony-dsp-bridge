@@ -21,7 +21,8 @@
  * after testing it. */
 #ifndef STOCK_LIB_SHA256
 #define STOCK_LIB_SHA256 \
-    "0ad23b67b38b6766c846485d3783650405ab87c6704a1af2951dc04d707d6bfc"   /* NW-ZX300A */
+    "0ad23b67b38b6766c846485d3783650405ab87c6704a1af2951dc04d707d6bfc",  /* NW-ZX300A 2.02 */ \
+    "6cfb1d17860f7657fc5e19ddf41b03f98b33b16d230e0d15e591ade15e021d83"   /* NW-WM1A / NW-WM1Z 3.02 */
 #endif
 
 /* Some functions write past the size they are given.  The original program has

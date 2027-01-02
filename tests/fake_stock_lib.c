@@ -66,7 +66,7 @@ int EffectInitDSX(StockHandle *h, void *w, uint32_t n, void *s, uint32_t m) {
 }
 int EffectSetParamDSX(StockHandle *h, const int32_t *p, uint32_t size, uint32_t apply);
 int EffectSetParamDSX(StockHandle *h, const int32_t *p, uint32_t size, uint32_t apply) {
-    static const int32_t tail[6] = { 11, 12, 13, 0, 14, 15 };
+    int32_t tail[6] = { 11, 12, 13, 0, 14, getenv("FAKE_EXPECT_ICX1278") ? 16 : 15 };
     Fake *f = h->work;
     CHECK(size == 0x648 && apply == 1 && p[0] == 3 && p[1] == 2);
     CHECK((p[2] == 44100 || p[2] == 48000) && p[3] == p[2] * 4 && p[4] == 16 && p[5] == p[2]);
