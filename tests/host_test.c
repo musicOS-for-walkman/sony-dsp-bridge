@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: MIT
 /* host_test.c - plays the part of musicOS and checks the provider's answers.
  *
- *   host_test PROGRAM UNTESTED_LIBRARY_PROGRAM NO_LIBRARY_PROGRAM
+ *   host_test PROGRAM UNTESTED_LIBRARY_PROGRAM NO_LIBRARY_PROGRAM WM1Z_PROGRAM
  *
- * All three are the real bridge.  The first uses tests/fake_stock_lib.c in
+ * All four are the real bridge.  The first uses tests/fake_stock_lib.c in
  * place of the player's library.  The second finds that library but does not
- * know its checksum.  The third finds no library.
+ * know its checksum.  The third finds no library.  The fourth mimics a WM1Z
+ * /etc/musicos-release to check ICX1278 tuning selection.
  *
  *   host_test --play PROGRAM RATE dsee|vinyl|both MODE TYPE INPUT OUTPUT [REPEATS [MODE2 TYPE2]]
  *
@@ -32,7 +33,7 @@
 #define CHECK(c) do { if (!(c)) { \
     fprintf(stderr, "FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); exit(1); } } while (0)
 
-static const char *fake, *untested, *missing;
+static const char *fake, *untested, *missing, *fake_wm1z;
 
 /* ---- a minimal host ------------------------------------------------------ */
 
@@ -396,6 +397,22 @@ static void test_reset_bypass_clip(void) {
     stop();
 }
 
+static void test_wm1z_tuning(void) {
+    /* WM1Z must load ICX1278, so the default ICX1277 check rejects it. */
+    start(fake_wm1z);
+    CHECK(!open_session(44100, 4, effects(1, "standard", 0, "standard")));
+    stop();
+
+    setenv("FAKE_EXPECT_ICX1278", "1", 1);
+    start(fake_wm1z);
+    unsetenv("FAKE_EXPECT_ICX1278");
+    CHECK(open_session(44100, 4, effects(1, "standard", 0, "standard")));
+    state(0, "active", "");
+    fill(1 << 30);
+    CHECK(block(512, 0).status == 0);
+    stop();
+}
+
 static void test_effect_failure(void) {
     setenv("FAKE_FAIL_AFTER", "2", 1);
     start(fake);
@@ -498,10 +515,11 @@ static int play(int argc, char **argv) {
 
 int main(int argc, char **argv) {
     if (argc > 1 && !strcmp(argv[1], "--play")) return play(argc, argv);
-    CHECK(argc == 4);
+    CHECK(argc == 5);
     fake = argv[1];
     untested = argv[2];
     missing = argv[3];
+    fake_wm1z = argv[4];
     signal(SIGPIPE, SIG_IGN);
     alarm(100);
 #define RUN(name, call) do { printf("-- %s\n", name); fflush(stdout); call; } while (0)
@@ -517,6 +535,7 @@ int main(int argc, char **argv) {
     RUN("live switching", test_live_switching());
     RUN("mode change without a click", test_mode_change());
     RUN("reset, bypass, clipping", test_reset_bypass_clip());
+    RUN("wm1z tuning selection", test_wm1z_tuning());
     RUN("failing effect", test_effect_failure());
     RUN("settings while playing", test_settings_while_playing());
     RUN("many sessions", test_many_sessions());

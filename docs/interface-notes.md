@@ -43,7 +43,10 @@ clip the two of them that were compared differed by about 72 dB below full scale
 | `DseeHxCustom_HP_ICX1278.dcfg` | NW-WM1Z |
 | `DseeHxCustom_HP_ICX1280.dcfg` | NW-A30 and NW-A40 series |
 
-The bridge always uses the first. Recognize the WM1Z before adding its library.
+The bridge reads `/etc/musicos-release` and selects `DseeHxCustom_HP_ICX1278.dcfg`
+when `device=wm1z` (or `board=` contains `WM1Z`), and `DseeHxCustom_HP_ICX1277.dcfg`
+otherwise. This handles the NW-WM1A and NW-WM1Z sharing the same `libSoundServiceFw.so`
+build without requiring NVP access from the unprivileged provider process.
 
 ## Not known
 

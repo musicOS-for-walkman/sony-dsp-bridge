@@ -10,9 +10,11 @@ that runs two sound effects from a Walkman's original firmware, DSEE HX and Viny
 Processor, using the copy that is already on the player.
 
 **Status: in development.** Both effects work on the NW-ZX300A and give the same output as
-the original library called directly. Battery use, sleep and other models are not tested.
-The bridge only loads a library build that has been tested, which is so far the one from
-the NW-ZX300A. With any other, the effects are listed as unavailable and music passes
+the original library called directly. The NW-WM1A (stock 3.02) library build is also
+whitelisted, with DSEE HX tuning selected via `/etc/musicos-release` (`ICX1277` for
+ZX300/ZX300A/WM1A, `ICX1278` for WM1Z). Battery use, sleep and other models are not tested.
+The bridge only loads a library build that has been tested (currently NW-ZX300A 2.02 and
+NW-WM1A/WM1Z 3.02). With any other, the effects are listed as unavailable and music passes
 through unchanged.
 
 | Effect | Works on | Output |

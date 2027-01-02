@@ -46,7 +46,12 @@ $(FAKE)/libfake.so: tests/fake_stock_lib.c tests/fake_params.sh src/stock_lib.h 
 	$(CC) $(WARN) $(CPPFLAGS) -fPIC -shared -O1 -g -o $@ $<
 
 $(BUILD)/stock-dsp-fake: $(FAKE)/libfake.so $(CORE) $(BACKEND) $(WIRE_C) $(HEADERS) Makefile
-	$(PROGRAM) $(FAKEDEF) -DSTOCK_LIB_SHA256="\"$$(sha256sum $< | cut -c1-64)\""
+	$(PROGRAM) $(FAKEDEF) -DMUSICOS_RELEASE_PATH='"$(FAKE)/wm1a-release"' \
+	  -DSTOCK_LIB_SHA256="\"$$(sha256sum $< | cut -c1-64)\""
+
+$(BUILD)/stock-dsp-fake-wm1z: $(FAKE)/libfake.so $(CORE) $(BACKEND) $(WIRE_C) $(HEADERS) Makefile
+	$(PROGRAM) $(FAKEDEF) -DMUSICOS_RELEASE_PATH='"$(FAKE)/wm1z-release"' \
+	  -DSTOCK_LIB_SHA256="\"$$(sha256sum $< | cut -c1-64)\""
 
 $(BUILD)/stock-dsp-untested: $(FAKE)/libfake.so $(CORE) $(BACKEND) $(WIRE_C) $(HEADERS) Makefile
 	$(PROGRAM) $(FAKEDEF)
@@ -59,7 +64,7 @@ $(BUILD)/host_test: tests/host_test.c $(WIRE_C) $(HEADERS) Makefile
 	@mkdir -p $(@D)
 	$(CC) $(WARN) $(CPPFLAGS) -O1 -g -o $@ tests/host_test.c $(WIRE_C) $(LIBS)
 
-PROGRAMS := $(BUILD)/stock-dsp-fake $(BUILD)/stock-dsp-untested $(BUILD)/stock-dsp-missing
+PROGRAMS := $(BUILD)/stock-dsp-fake $(BUILD)/stock-dsp-untested $(BUILD)/stock-dsp-missing $(BUILD)/stock-dsp-fake-wm1z
 test: $(BUILD)/host_test $(PROGRAMS)
 	$(BUILD)/host_test $(PROGRAMS)
 
